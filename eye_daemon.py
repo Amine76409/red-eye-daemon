@@ -51,3 +51,16 @@ RED, YEL, GRY, RST = "\033[91m", "\033[93m", "\033[90m", "\033[0m"
 
 def log(tag, msg, color=RED):
     print(f"{color}[{tag}]{RST} {msg}", flush=True)
+
+
+# ---------------- Dessin de l'œil ----------------
+
+class EyeShape:
+    """Prépare la grille d'une fenêtre (calculée une seule fois)."""
+
+    def __init__(self, cols, rows):
+        self.cols, self.rows = cols, rows
+        self.A = cols / (2 * rows)                      # largeur / hauteur réelle
+        c = (np.arange(cols) + 0.5 - cols / 2) / (cols / 2) * self.A
+        r = (np.arange(rows) + 0.5 - rows / 2) / (rows / 2)
+        self.u, self.v = np.meshgrid(c, r)
