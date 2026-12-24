@@ -90,6 +90,19 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     sclera = np.stack([150 + 70 * red_vein, 130 - 90 * red_vein, 130 - 90 * red_vein], axis=-1)
     rgb = np.where(open_eye[..., None], sclera, rgb)
 
+    # 3) L'iris : il regarde vers la souris
+    ix = look_x * shape.A * 0.45
+    iy = look_y * 0.22
+    R = 0.50
+    d = np.sqrt((u - ix) ** 2 + (v - iy) ** 2)
+    ang = np.arctan2(v - iy, u - ix)
+    iris = open_eye & (d < R)
+    streak = 0.5 + 0.5 * np.sin(ang * 45 + n * 2)
+    ring = np.clip(1 - d / R, 0, 1)
+    lum = np.where(iris, 0.55 + 0.45 * streak, lum)
+    iris_rgb = np.stack([180 + 75 * streak, 20 + 30 * streak * ring, 25 + 15 * ring], axis=-1)
+    rgb = np.where(iris[..., None], iris_rgb, rgb)
+
     level = np.clip((lum * (len(SHADES) - 1)).astype(int), 0, len(SHADES) - 1)
     chars = np.array(list(SHADES))[level]
     return chars, rgb
