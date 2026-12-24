@@ -63,6 +63,9 @@ class EyeShape:
         self.edge = np.abs(np.abs(self.v) - self.lid) < 0.06
         rng = np.random.default_rng(cols * rows)
         self.noise = rng.random((rows, cols))
+        # La peau et le blanc de l'œil ne bougent jamais : on les garde
+        self.peau, self.bord = dessiner_peau(self)
+        self.blanc = dessiner_blanc(self)
 
 
 # ---------------- Le dessin ----------------
@@ -111,9 +114,8 @@ def dessiner_iris(u, v, n, slit, t):
 
 def draw_eye(shape, look_x, look_y, slit, t, blink):
     """Calcule une image : renvoie un tableau de codes."""
-    codes, bord = dessiner_peau(shape)
-    ouvert = (np.abs(shape.v) < shape.lid * (1 - blink)) & ~bord
-    codes = np.where(ouvert, dessiner_blanc(shape), codes)
+    ouvert = (np.abs(shape.v) < shape.lid * (1 - blink)) & ~shape.bord
+    codes = np.where(ouvert, shape.blanc, shape.peau)
 
     # L'iris regarde vers la souris
     ix = look_x * shape.A * 0.45
