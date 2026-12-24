@@ -113,6 +113,12 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     lum = np.where(pupil, 0.0, lum)
     rgb = np.where(pupil[..., None], np.array([10, 0, 0]), rgb)
 
+    # 5) Reflets de lumière
+    hl = open_eye & (np.sqrt((u - ix + 0.17) ** 2 + (v - iy + 0.17) ** 2) < 0.06)
+    hl2 = open_eye & (np.sqrt((u - ix - 0.12) ** 2 + (v - iy - 0.12) ** 2) < 0.03)
+    lum = np.where(hl | hl2, 1.0, lum)
+    rgb = np.where((hl | hl2)[..., None], np.array([255, 235, 235]), rgb)
+
     level = np.clip((lum * (len(SHADES) - 1)).astype(int), 0, len(SHADES) - 1)
     chars = np.array(list(SHADES))[level]
     return chars, rgb
