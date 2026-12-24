@@ -56,19 +56,30 @@ class EyeShape:
         self.A = cols / (2 * rows)                      # largeur / hauteur réelle
         c = (np.arange(cols) + 0.5 - cols / 2) / (cols / 2) * self.A
         r = (np.arange(rows) + 0.5 - rows / 2) / (rows / 2)
-        self.u, self.v = np.meshgrid(c, r)
+        self.u, self.v = np.meshgrid(c.astype(np.float32), r.astype(np.float32))
         # Forme en amande de l'œil
         nu = self.u / (self.A * 0.95)
         self.lid = 0.62 * np.clip(1 - nu ** 2, 0, 1)    # demi-hauteur de l'ouverture
         self.edge = np.abs(np.abs(self.v) - self.lid) < 0.06
         rng = np.random.default_rng(cols * rows)
-        self.noise = rng.random((rows, cols))
+        self.noise = rng.random((rows, cols), dtype=np.float32)
         # La peau et le blanc de l'œil ne bougent jamais : on les garde
         self.peau, self.bord = dessiner_peau(self)
         self.blanc = dessiner_blanc(self)
 
+    def zone(self, x, y, rayon):
+        """Le petit rectangle de cases qui contient un cercle."""
+        def cases(centre, taille, largeur):
+            debut = int((centre - rayon + largeur) / (2 * largeur) * taille)
+            fin = int((centre + rayon + largeur) / (2 * largeur) * taille) + 1
+            return slice(max(debut, 0), min(fin, taille))
+        return cases(y, self.rows, 1), cases(x, self.cols, self.A)
+
 
 # ---------------- Le dessin ----------------
+
+R = 0.50      # rayon de l'iris
+
 
 def dessiner_peau(shape):
     """La peau autour : rides sombres."""
@@ -90,7 +101,6 @@ def dessiner_blanc(shape):
 
 def dessiner_iris(u, v, n, slit, t):
     """L'iris, la pupille et les reflets. u et v partent du centre de l'iris."""
-    R = 0.50
     d = np.sqrt(u ** 2 + v ** 2)
     streak = 0.5 + 0.5 * np.sin(np.arctan2(v, u) * 45 + n * 2)
     ring = np.clip(1 - d / R, 0, 1)
@@ -120,5 +130,8 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     # L'iris regarde vers la souris
     ix = look_x * shape.A * 0.45
     iy = look_y * 0.22
-    iris, rond = dessiner_iris(shape.u - ix, shape.v - iy, shape.noise, slit, t)
-    return np.where(ouvert & rond, iris, codes)
+    zone = shape.zone(ix, iy, R)        # on ne calcule que cette partie
+    iris, rond = dessiner_iris(shape.u[zone] - ix, shape.v[zone] - iy,
+                               shape.noise[zone], slit, t)
+    np.copyto(codes[zone], iris, where=ouvert[zone] & rond)
+    return codes
