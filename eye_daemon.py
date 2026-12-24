@@ -144,6 +144,7 @@ class EyeWindow:
         self.blink = 0.0
         self.next_blink = random.uniform(2, 6)
         win.protocol("WM_DELETE_WINDOW", self.on_close)
+        self.near_close = False
 
     def on_close(self):
         """On a cliqué sur la croix : il refuse de fermer."""
@@ -160,4 +161,11 @@ class EyeWindow:
         n = math.hypot(dx, dy)
         if n > 1:
             dx, dy = dx / n, dy / n
+        # La souris s'approche de la croix (en haut à droite) ?
+        right = w.winfo_rootx() + w.winfo_width()
+        top = w.winfo_rooty()
+        near = right - 60 < px < right + 5 and top - 40 < py < top + 5
+        if near and not self.near_close:
+            self.app.cursor_near_close(self)
+        self.near_close = near
         return dx, dy
