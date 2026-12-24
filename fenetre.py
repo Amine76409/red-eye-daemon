@@ -8,7 +8,7 @@ import numpy as np
 from PIL import ImageTk
 
 from dessin import EyeShape, draw_eye
-from reglages import BANDE, BG
+from reglages import BG, BLOC_COLONNES, BLOC_LIGNES
 from rendu import Lettres
 
 
@@ -22,13 +22,15 @@ class EyeWindow:
         larg, haut = cols * lettres.larg, rows * lettres.haut
         self.toile = tk.Canvas(win, width=larg, height=haut, bg=BG,
                                bd=0, highlightthickness=0, cursor="crosshair")
-        # L'image est coupée en bandes : on n'envoie à l'écran que celles qui changent
-        self.bandes = []
-        for debut in range(0, rows, BANDE):
-            fin = min(debut + BANDE, rows)
-            photo = ImageTk.PhotoImage("RGB", (larg, (fin - debut) * lettres.haut), master=win)
-            self.toile.create_image(0, debut * lettres.haut, image=photo, anchor="nw")
-            self.bandes.append((debut, fin, photo))
+        # L'image est coupée en blocs : on n'envoie à l'écran que ceux qui changent
+        self.blocs = []
+        for y in range(0, rows, BLOC_LIGNES):
+            for x in range(0, cols, BLOC_COLONNES):
+                zone = slice(y, min(y + BLOC_LIGNES, rows)), slice(x, min(x + BLOC_COLONNES, cols))
+                taille = ((zone[1].stop - x) * lettres.larg, (zone[0].stop - y) * lettres.haut)
+                photo = ImageTk.PhotoImage("RGB", taille, master=win)
+                self.toile.create_image(x * lettres.larg, y * lettres.haut, image=photo, anchor="nw")
+                self.blocs.append((zone, photo))
         self.avant = np.full((rows, cols), -1, dtype=np.int16)    # l'image d'avant
         self.toile.pack(fill="both", expand=True)
         self.blink = 0.0
@@ -72,9 +74,9 @@ class EyeWindow:
         self.afficher(codes)
 
     def afficher(self, codes):
-        """Met à jour seulement les bandes qui ont changé."""
-        change = (codes != self.avant).any(axis=1)
-        for debut, fin, photo in self.bandes:
-            if change[debut:fin].any():
-                photo.paste(self.lettres.image(codes[debut:fin]))
+        """Met à jour seulement les blocs qui ont changé."""
+        change = codes != self.avant
+        for zone, photo in self.blocs:
+            if change[zone].any():
+                photo.paste(self.lettres.image(codes[zone]))
         self.avant = codes

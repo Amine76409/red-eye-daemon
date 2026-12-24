@@ -2,7 +2,7 @@
 
 FPS = 15
 TAILLE_LETTRE = 11        # hauteur des lettres de l'œil, en pixels
-BANDE = 6                 # nombre de lignes de lettres par bande d'image
+BLOC_LIGNES, BLOC_COLONNES = 8, 32   # taille d'un bloc d'image, en lettres
 BG = "#050000"
 MAX_EYES = 8              # nombre maximum de petites fenêtres
 SHADES = " .:-=+*#%@"     # du plus sombre au plus clair
