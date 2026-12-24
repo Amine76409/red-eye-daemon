@@ -261,6 +261,25 @@ class App:
     def close_attempt(self, eye):
         self.anger += 1
         log("ERROR", f"CLOSE_DENIED (tentative {self.anger}) — process cannot be terminated")
+        if self.final:
+            return
+        # Plus tu insistes, plus il y a d'yeux
+        for _ in range(min(self.anger, 3)):
+            self.spawn_eye()
+
+    def spawn_eye(self, _double=True):
+        if len(self.eyes) >= MAX_EYES + 1:
+            return
+        top = tk.Toplevel(self.root)
+        sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        top.geometry(f"+{random.randint(0, max(sw - 450, 1))}+{random.randint(0, max(sh - 300, 1))}")
+        name = random.choice(["EYE_01.EXE — WATCHING", "WATCHDOG.DLL", "SEE_YOU.EXE",
+                              "DONT_LOOK_AWAY", "EYE_SPAWN // ACTIVE"])
+        self.eyes.append(EyeWindow(self, top, 60, 20, name))
+        log("SPAWN", f"new eye process: {name}")
+        # Chaque œil qui s'ouvre en fait apparaître un autre (jusqu'au plafond MAX_EYES)
+        if _double and len(self.eyes) < MAX_EYES + 1:
+            self.root.after(120, lambda: self.spawn_eye(_double=True))
 
     def tick(self):
         for eye in list(self.eyes):
