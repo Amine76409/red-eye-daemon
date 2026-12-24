@@ -71,3 +71,17 @@ class EyeShape:
         self.edge = np.abs(np.abs(self.v) - self.lid) < 0.06
         rng = np.random.default_rng(cols * rows)
         self.noise = rng.random((rows, cols))
+
+
+def draw_eye(shape, look_x, look_y, slit, t, blink):
+    """Calcule une image : renvoie (caractères, couleurs RGB)."""
+    u, v, n = shape.u, shape.v, shape.noise
+
+    # 1) La peau autour : rides sombres
+    wrinkle = 0.5 + 0.5 * np.sin((np.abs(v) - shape.lid) * 30 + u * 3)
+    lum = 0.15 + 0.25 * wrinkle * n
+    rgb = np.stack([90 + 60 * wrinkle, 15 + 10 * wrinkle, 15 + 10 * wrinkle], axis=-1)
+
+    level = np.clip((lum * (len(SHADES) - 1)).astype(int), 0, len(SHADES) - 1)
+    chars = np.array(list(SHADES))[level]
+    return chars, rgb
