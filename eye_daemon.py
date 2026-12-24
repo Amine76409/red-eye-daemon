@@ -215,10 +215,21 @@ class App:
         self.slit = False          # mode prédateur
         self.final = False
         self.t = 0.0
+        self.typed = ""          # ce que l'utilisateur tape (pour le mot de passe)
+        self.root.bind_all("<Key>", self.on_key)   # mot de passe (fenêtre active)
         log("DAEMON", f"Red-Eye-Daemon v1.0 — PID {os.getpid()}")
         log("STATUS", "watching cursor...", GRY)
         self.tick()
         self.root.mainloop()
+
+    def on_key(self, event):
+        """Mot de passe tapé quand une fenêtre du programme est active."""
+        self.typed = (self.typed + event.char)[-len(SECRET_CODE):]
+        if self.typed.lower() == SECRET_CODE:
+            self.quit()
+    def quit(self):
+        log("EXIT", "daemon stopped. bye.", GRY)
+        self.root.destroy()
 
     def tick(self):
         for eye in list(self.eyes):
