@@ -8,6 +8,7 @@ import time
 import tkinter as tk
 
 from fenetre import EyeWindow
+from rendu import Lettres
 
 IMAGES = 40
 
@@ -22,9 +23,9 @@ class FausseApp:
         pass
 
 
-def mesurer(root, nom, cols, rows):
+def mesurer(root, lettres, nom, cols, rows):
     win = tk.Toplevel(root)
-    eye = EyeWindow(FausseApp(), win, cols, rows, nom)
+    eye = EyeWindow(FausseApp(), win, cols, rows, nom, lettres)
     eye.next_blink = 9999
     # On fait bouger le regard en rond : c'est le cas le plus lent
     eye.draw(0, False)
@@ -42,7 +43,8 @@ def mesurer(root, nom, cols, rows):
 if __name__ == "__main__":
     root = tk.Tk()
     root.withdraw()
-    mesurer(root, "petit œil", 60, 20)
-    mesurer(root, "œil normal", 110, 36)
-    mesurer(root, "plein écran", 274, 77)
+    lettres = Lettres()
+    mesurer(root, lettres, "petit œil", 60, 20)
+    mesurer(root, lettres, "œil normal", 110, 36)
+    mesurer(root, lettres, "plein écran", 274, 77)
     root.destroy()

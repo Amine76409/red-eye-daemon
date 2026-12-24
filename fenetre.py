@@ -4,26 +4,26 @@ import math
 import random
 import tkinter as tk
 
-import numpy as np
+from PIL import ImageTk
 
-from dessin import NB, PALETTE, EyeShape, draw_eye
-from reglages import BG, FONT, SHADES
-
-LETTRES = np.array(list(SHADES))
+from dessin import EyeShape, draw_eye
+from reglages import BG
+from rendu import Lettres
 
 
 class EyeWindow:
-    def __init__(self, app, win, cols, rows, title):
+    def __init__(self, app, win, cols, rows, title, lettres):
         self.app, self.win = app, win
+        self.lettres = lettres                           # partagées entre tous les yeux
         self.shape = EyeShape(cols, rows)
         win.title(title)
         win.configure(bg="#ff2020", padx=2, pady=2)      # bordure rouge
-        self.text = tk.Text(win, width=cols, height=rows, bg=BG, font=FONT,
-                            bd=0, highlightthickness=0, wrap="none", cursor="crosshair")
-        self.text.pack(fill="both", expand=True)
-        # Une étiquette par couleur de la palette, créée une seule fois
-        for i, (r, g, b) in enumerate(PALETTE):
-            self.text.tag_configure(f"c{i}", foreground=f"#{r:02x}{g:02x}{b:02x}")
+        larg, haut = cols * lettres.larg, rows * lettres.haut
+        self.photo = ImageTk.PhotoImage("RGB", (larg, haut), master=win)
+        self.toile = tk.Canvas(win, width=larg, height=haut, bg=BG,
+                               bd=0, highlightthickness=0, cursor="crosshair")
+        self.toile.create_image(0, 0, image=self.photo, anchor="nw")
+        self.toile.pack(fill="both", expand=True)
         self.blink = 0.0
         self.next_blink = random.uniform(2, 6)
         win.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -62,20 +62,4 @@ class EyeWindow:
 
         dx, dy = self.look_at_mouse()
         codes = draw_eye(self.shape, dx, dy, slit, t, self.blink)
-        lettres = LETTRES[codes % NB]
-        couleurs = codes // NB
-
-        # On regroupe les cases voisines de la même couleur
-        args = []
-        for ligne, coul in zip(lettres, couleurs):
-            coupes = np.flatnonzero(np.diff(coul)) + 1
-            texte = "".join(ligne)
-            debut = 0
-            for fin in [*coupes.tolist(), len(texte)]:
-                args += [texte[debut:fin], f"c{coul[debut]}"]
-                debut = fin
-            args += ["\n", ""]
-        self.text.config(state="normal")
-        self.text.delete("1.0", "end")
-        self.text.insert("1.0", *args)
-        self.text.config(state="disabled")
+        self.photo.paste(self.lettres.image(codes))

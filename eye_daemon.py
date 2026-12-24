@@ -27,6 +27,7 @@ import tkinter as tk
 
 from fenetre import EyeWindow
 from reglages import FPS, MAX_EYES, SECRET_CODE
+from rendu import Lettres
 
 # On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
 # Si elle n'est pas installée, le mot de passe marche quand même, mais
@@ -50,7 +51,9 @@ def log(tag, msg, color=RED):
 class App:
     def __init__(self):
         self.root = tk.Tk()
-        self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon")]
+        self.lettres = Lettres()
+        self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon",
+                               self.lettres)]
         self.anger = 0             # nombre de tentatives de fermeture
         self.slit = False          # mode prédateur
         self.final = False
@@ -122,7 +125,7 @@ class App:
         top.geometry(f"+{random.randint(0, max(sw - 450, 1))}+{random.randint(0, max(sh - 300, 1))}")
         name = random.choice(["EYE_01.EXE — WATCHING", "WATCHDOG.DLL", "SEE_YOU.EXE",
                               "DONT_LOOK_AWAY", "EYE_SPAWN // ACTIVE"])
-        self.eyes.append(EyeWindow(self, top, 60, 20, name))
+        self.eyes.append(EyeWindow(self, top, 60, 20, name, self.lettres))
         log("SPAWN", f"new eye process: {name}")
         # Chaque œil qui s'ouvre en fait apparaître un autre (jusqu'au plafond MAX_EYES)
         if _double and len(self.eyes) < MAX_EYES + 1:
@@ -158,8 +161,9 @@ class App:
         top.attributes("-fullscreen", True)
         top.attributes("-topmost", True)
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-        cols, rows = sw // 7, sh // 14          # taille approximative d'un caractère
-        self.eyes.append(EyeWindow(self, top, cols, rows, "IT SEES YOU"))
+        # Juste assez de lettres pour remplir l'écran
+        cols, rows = sw // self.lettres.larg + 1, sh // self.lettres.haut + 1
+        self.eyes.append(EyeWindow(self, top, cols, rows, "IT SEES YOU", self.lettres))
         log("ALERT", "IT SEES YOU // IT SEES YOU // IT SEES YOU   (Échap = quitter)")
 
     def tick(self):
