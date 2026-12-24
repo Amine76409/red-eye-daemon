@@ -82,6 +82,14 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     lum = 0.15 + 0.25 * wrinkle * n
     rgb = np.stack([90 + 60 * wrinkle, 15 + 10 * wrinkle, 15 + 10 * wrinkle], axis=-1)
 
+    # 2) Le blanc de l'œil (rougeâtre, avec des veines)
+    veins = 0.5 + 0.5 * np.sin(np.arctan2(v, u) * 25 + n * 3)
+    open_eye = shape.inside & (np.abs(v) < shape.lid * (1 - blink))
+    lum = np.where(open_eye, 0.30 + 0.25 * n, lum)
+    red_vein = veins > 0.85
+    sclera = np.stack([150 + 70 * red_vein, 130 - 90 * red_vein, 130 - 90 * red_vein], axis=-1)
+    rgb = np.where(open_eye[..., None], sclera, rgb)
+
     level = np.clip((lum * (len(SHADES) - 1)).astype(int), 0, len(SHADES) - 1)
     chars = np.array(list(SHADES))[level]
     return chars, rgb
