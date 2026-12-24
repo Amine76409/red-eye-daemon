@@ -176,3 +176,30 @@ class EyeWindow:
             self.text.tag_configure(name, foreground=name)
             self.tags.add(name)
         return name
+
+    def draw(self, t, slit):
+        # Clignement des yeux de temps en temps
+        if t > self.next_blink:
+            self.blink = 1.0
+            self.next_blink = t + random.uniform(3, 7)
+        self.blink = max(0.0, self.blink - 0.25)
+
+        dx, dy = self.look_at_mouse()
+        chars, rgb = draw_eye(self.shape, dx, dy, slit, t, self.blink)
+        q = (np.clip(rgb, 0, 255) // 24 * 24 + 12).clip(0, 255).astype(int)
+
+        args = []
+        for row in range(self.shape.rows):
+            run, run_tag = "", None
+            for col in range(self.shape.cols):
+                tag = self.tag_for(*q[row, col])
+                if tag != run_tag and run:
+                    args += [run, run_tag]
+                    run = ""
+                run_tag = tag
+                run += chars[row, col]
+            args += [run + "\n", run_tag]
+        self.text.config(state="normal")
+        self.text.delete("1.0", "end")
+        self.text.insert("1.0", *args)
+        self.text.config(state="disabled")
