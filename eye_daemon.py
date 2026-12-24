@@ -143,3 +143,8 @@ class EyeWindow:
         self.tags = set()
         self.blink = 0.0
         self.next_blink = random.uniform(2, 6)
+        win.protocol("WM_DELETE_WINDOW", self.on_close)
+
+    def on_close(self):
+        """On a cliqué sur la croix : il refuse de fermer."""
+        self.app.close_attempt(self)
