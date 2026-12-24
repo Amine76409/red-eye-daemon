@@ -26,6 +26,7 @@ import random
 import tkinter as tk
 
 from fenetre import EyeWindow
+from monde import Monde
 from reglages import FPS, MAX_EYES, SECRET_CODE
 from rendu import Lettres
 
@@ -51,13 +52,12 @@ def log(tag, msg, color=RED):
 class App:
     def __init__(self):
         self.root = tk.Tk()
+        self.monde = Monde()
         self.lettres = Lettres()
         self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon",
                                self.lettres)]
         self.anger = 0             # nombre de tentatives de fermeture
-        self.slit = False          # mode prédateur
         self.final = False
-        self.t = 0.0
         self.typed = ""          # ce que l'utilisateur tape (pour le mot de passe)
         self.global_typed = ""
         self.root.bind_all("<Key>", self.on_key)   # mot de passe (fenêtre active)
@@ -111,8 +111,8 @@ class App:
             self.spawn_eye()
         if self.anger >= 3:
             self.show_error()
-        if self.anger >= 5 and not self.slit:
-            self.slit = True
+        if self.anger >= 5 and not self.monde.slit:
+            self.monde.slit = True
             log("ALERT", "PREDATOR MODE ENGAGED")
         if self.anger >= 7:
             self.go_fullscreen()
@@ -167,15 +167,17 @@ class App:
         log("ALERT", "IT SEES YOU // IT SEES YOU // IT SEES YOU   (Échap = quitter)")
 
     def tick(self):
+        # La souris est lue une seule fois pour tous les yeux
+        self.monde.souris = self.root.winfo_pointerxy()
         for eye in list(self.eyes):
             try:
                 # La grande fenêtre finale est rafraîchie moins souvent (elle est grosse)
-                if eye.shape.cols > 150 and int(self.t * FPS) % 2:
+                if eye.shape.cols > 150 and int(self.monde.t * FPS) % 2:
                     continue
-                eye.draw(self.t, self.slit)
+                eye.draw(self.monde)
             except tk.TclError:
                 self.eyes.remove(eye)        # fenêtre déjà fermée
-        self.t += 1 / FPS
+        self.monde.t += 1 / FPS
         self.root.after(int(1000 / FPS), self.tick)
 
 

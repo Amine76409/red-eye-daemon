@@ -4,10 +4,12 @@ Mesure la vitesse de l'œil : combien de temps pour une image ?
 Lancer :  python mesure.py
 """
 
+import math
 import time
 import tkinter as tk
 
 from fenetre import EyeWindow
+from monde import Monde
 from rendu import Lettres
 
 IMAGES = 40
@@ -28,12 +30,14 @@ def mesurer(root, lettres, nom, cols, rows):
     eye = EyeWindow(FausseApp(), win, cols, rows, nom, lettres)
     eye.next_blink = 9999
     # On fait bouger le regard en rond : c'est le cas le plus lent
-    eye.draw(0, False)
+    monde = Monde()
+    eye.draw(monde)
     win.update()
     debut = time.perf_counter()
     for i in range(IMAGES):
-        win.geometry(f"+{i % 20}+0")
-        eye.draw(i / 15, i % 2 == 0)
+        monde.t = i / 15
+        monde.souris = (400 + 390 * math.cos(i / 3), 300 + 290 * math.sin(i / 3))
+        eye.draw(monde)
         win.update()
     ms = (time.perf_counter() - debut) / IMAGES * 1000
     print(f"{nom:<14} {cols:>3} x {rows:<3} {ms:7.1f} ms par image  ({1000 / ms:5.0f} images/s)")

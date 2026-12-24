@@ -37,40 +37,51 @@ class EyeWindow:
         self.next_blink = random.uniform(2, 6)
         win.protocol("WM_DELETE_WINDOW", self.on_close)
         self.near_close = False
+        self.position = None
+        win.bind("<Configure>", self.oublier_position)
 
     def on_close(self):
         """On a cliqué sur la croix : il refuse de fermer."""
         self.app.close_attempt(self)
 
-    def look_at_mouse(self):
+    def oublier_position(self, event):
+        """La fenêtre a bougé : il faudra relire sa position."""
+        self.position = None
+
+    def lire_position(self):
+        """Position de la fenêtre, relue seulement si elle a bougé."""
+        if self.position is None:
+            w = self.win
+            self.position = (w.winfo_rootx(), w.winfo_rooty(),
+                             max(w.winfo_width(), 1), max(w.winfo_height(), 1))
+        return self.position
+
+    def look_at_mouse(self, souris):
         """Renvoie la direction de la souris (-1..1) par rapport au centre de la fenêtre."""
-        w = self.win
-        px, py = w.winfo_pointerx(), w.winfo_pointery()
-        cx = w.winfo_rootx() + w.winfo_width() / 2
-        cy = w.winfo_rooty() + w.winfo_height() / 2
-        dx = (px - cx) / max(w.winfo_width(), 1) * 2
-        dy = (py - cy) / max(w.winfo_height(), 1) * 2
+        px, py = souris
+        x, y, larg, haut = self.lire_position()
+        dx = (px - x - larg / 2) / larg * 2
+        dy = (py - y - haut / 2) / haut * 2
         n = math.hypot(dx, dy)
         if n > 1:
             dx, dy = dx / n, dy / n
         # La souris s'approche de la croix (en haut à droite) ?
-        right = w.winfo_rootx() + w.winfo_width()
-        top = w.winfo_rooty()
-        near = right - 60 < px < right + 5 and top - 40 < py < top + 5
+        near = x + larg - 60 < px < x + larg + 5 and y - 40 < py < y + 5
         if near and not self.near_close:
             self.app.cursor_near_close(self)
         self.near_close = near
         return dx, dy
 
-    def draw(self, t, slit):
+    def draw(self, monde):
+        t = monde.t
         # Clignement des yeux de temps en temps
         if t > self.next_blink:
             self.blink = 1.0
             self.next_blink = t + random.uniform(3, 7)
         self.blink = max(0.0, self.blink - 0.25)
 
-        dx, dy = self.look_at_mouse()
-        codes = draw_eye(self.shape, dx, dy, slit, t, self.blink)
+        dx, dy = self.look_at_mouse(monde.souris)
+        codes = draw_eye(self.shape, dx, dy, monde.slit, t, self.blink)
         self.afficher(codes)
 
     def afficher(self, codes):
