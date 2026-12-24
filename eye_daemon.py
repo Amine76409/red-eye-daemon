@@ -28,6 +28,7 @@ import random
 import time
 import tkinter as tk
 
+from compteur import Compteur
 from fenetre import EyeWindow
 from monde import Monde
 from options import lire_options
@@ -77,6 +78,8 @@ class App:
         self.typed = ""          # ce que l'utilisateur tape (pour le mot de passe)
         self.global_typed = ""
         self.stop = False        # True = il faut tout fermer
+        self.compteur = Compteur()
+        self.root.bind_all("<F3>", self.on_f3)     # affiche la vitesse
         self.root.bind_all("<Key>", self.on_key)   # mot de passe (fenêtre active)
 
         # Sortie : le mot de passe "stop". Pas de touche Échap.
@@ -92,6 +95,9 @@ class App:
         log("STATUS", "watching cursor...", GRY)
         self.tick()
         self.root.mainloop()
+
+    def on_f3(self, event):
+        self.compteur.visible = not self.compteur.visible
 
     def on_escape(self, event):
         self.stop = True
@@ -210,6 +216,9 @@ class App:
                 self.eyes.remove(eye)        # fenêtre déjà fermée
         # On enlève le temps du dessin pour garder un rythme régulier
         passe = time.perf_counter() - debut
+        self.compteur.ajouter(self.monde.t, passe)
+        for eye in self.eyes:
+            eye.ecrire(self.compteur.texte if self.compteur.visible else "")
         self.root.after(max(1, round((1 / self.options.fps - passe) * 1000)), self.tick)
 
 

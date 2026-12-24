@@ -33,6 +33,9 @@ class EyeWindow:
                 self.toile.create_image(x * lettres.larg, y * lettres.haut, image=photo, anchor="nw")
                 self.blocs.append((zone, photo))
         self.avant = np.full((rows, cols), -1, dtype=np.int16)    # l'image d'avant
+        self.info = self.toile.create_text(8, 6, anchor="nw", fill="#ffb0b0",
+                                           font=("Consolas", 11, "bold"))
+        self.info_texte = ""
         self.toile.pack(fill="both", expand=True)
         self.blink = 0.0                                 # 0 = ouvert, 1 = fermé
         self.debut_blink = -9.0
@@ -53,6 +56,12 @@ class EyeWindow:
     def on_close(self):
         """On a cliqué sur la croix : il refuse de fermer."""
         self.app.close_attempt(self)
+
+    def ecrire(self, texte):
+        """Écrit un petit texte en haut à gauche de l'œil."""
+        if texte != self.info_texte:
+            self.toile.itemconfigure(self.info, text=texte)
+            self.info_texte = texte
 
     def oublier_position(self, event):
         """La fenêtre a bougé : il faudra relire sa position."""
