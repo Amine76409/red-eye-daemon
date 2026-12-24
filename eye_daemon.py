@@ -103,6 +103,16 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     iris_rgb = np.stack([180 + 75 * streak, 20 + 30 * streak * ring, 25 + 15 * ring], axis=-1)
     rgb = np.where(iris[..., None], iris_rgb, rgb)
 
+    # 4) La pupille : ronde, ou fente de prédateur
+    if slit:
+        half = 0.07 * np.sqrt(np.clip(1 - ((v - iy) / (R * 0.95)) ** 2, 0, 1))
+        pupil = iris & (np.abs(u - ix) < half + 0.01)
+    else:
+        size = 0.17 + 0.02 * math.sin(t * 2)
+        pupil = iris & (d < size)
+    lum = np.where(pupil, 0.0, lum)
+    rgb = np.where(pupil[..., None], np.array([10, 0, 0]), rgb)
+
     level = np.clip((lum * (len(SHADES) - 1)).astype(int), 0, len(SHADES) - 1)
     chars = np.array(list(SHADES))[level]
     return chars, rgb
