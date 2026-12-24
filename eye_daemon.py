@@ -148,3 +148,16 @@ class EyeWindow:
     def on_close(self):
         """On a cliqué sur la croix : il refuse de fermer."""
         self.app.close_attempt(self)
+
+    def look_at_mouse(self):
+        """Renvoie la direction de la souris (-1..1) par rapport au centre de la fenêtre."""
+        w = self.win
+        px, py = w.winfo_pointerx(), w.winfo_pointery()
+        cx = w.winfo_rootx() + w.winfo_width() / 2
+        cy = w.winfo_rooty() + w.winfo_height() / 2
+        dx = (px - cx) / max(w.winfo_width(), 1) * 2
+        dy = (py - cy) / max(w.winfo_height(), 1) * 2
+        n = math.hypot(dx, dy)
+        if n > 1:
+            dx, dy = dx / n, dy / n
+        return dx, dy
