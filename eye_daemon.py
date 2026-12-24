@@ -64,3 +64,10 @@ class EyeShape:
         c = (np.arange(cols) + 0.5 - cols / 2) / (cols / 2) * self.A
         r = (np.arange(rows) + 0.5 - rows / 2) / (rows / 2)
         self.u, self.v = np.meshgrid(c, r)
+        # Forme en amande de l'œil
+        nu = self.u / (self.A * 0.95)
+        self.lid = 0.62 * np.clip(1 - nu ** 2, 0, 1)    # demi-hauteur de l'ouverture
+        self.inside = np.abs(self.v) < self.lid
+        self.edge = np.abs(np.abs(self.v) - self.lid) < 0.06
+        rng = np.random.default_rng(cols * rows)
+        self.noise = rng.random((rows, cols))
