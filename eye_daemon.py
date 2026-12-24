@@ -28,7 +28,7 @@ import tkinter as tk
 
 from fenetre import EyeWindow
 from monde import Monde
-from reglages import FPS, MAX_EYES, SECRET_CODE
+from reglages import FPS, MAX_EYES, SECRET_CODE, SOMMEIL
 from rendu import Lettres
 
 # On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
@@ -171,7 +171,11 @@ class App:
         debut = time.perf_counter()
         self.monde.avancer()
         # La souris est lue une seule fois pour tous les yeux
+        dormait = self.monde.immobile > SOMMEIL
         self.monde.bouger_souris(self.root.winfo_pointerxy())
+        dort = self.monde.immobile > SOMMEIL
+        if dort != dormait:
+            log("STATUS", "falling asleep..." if dort else "I SEE YOU MOVING", GRY if dort else RED)
         # En plein écran, on ne voit que le dernier œil : inutile de dessiner les autres
         for eye in self.eyes[-1:] if self.final else list(self.eyes):
             try:

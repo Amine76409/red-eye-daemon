@@ -8,7 +8,7 @@ import numpy as np
 from PIL import ImageTk
 
 from dessin import EyeShape, draw_eye
-from reglages import BG, BLOC_COLONNES, BLOC_LIGNES, DUREE_BLINK, PRECISION
+from reglages import BG, BLOC_COLONNES, BLOC_LIGNES, DUREE_BLINK, PRECISION, SOMMEIL
 
 
 class EyeWindow:
@@ -38,6 +38,7 @@ class EyeWindow:
         win.protocol("WM_DELETE_WINDOW", self.on_close)
         self.near_close = False
         self.pupille = 0.17
+        self.sommeil = 0.0
         # Le regard glisse vers la souris au lieu de sauter dessus
         self.regard_x = self.regard_y = 0.0
         self.vivacite = random.uniform(9, 16)            # chaque œil a son caractère
@@ -113,6 +114,10 @@ class EyeWindow:
             self.next_blink = t + attente
         avance = (t - self.debut_blink) / DUREE_BLINK
         self.blink = math.sin(math.pi * avance) if avance < 1 else 0.0
+        # Plus rien ne bouge : il s'endort doucement, et se réveille d'un coup
+        but = 0.8 if monde.immobile > SOMMEIL else 0.0
+        self.sommeil += (but - self.sommeil) * (1 - math.exp(-monde.dt * (12 if but == 0 else 0.5)))
+        self.blink = max(self.blink, self.sommeil)
 
         dx, dy = self.bouger_regard(monde)
         pupille = self.bouger_pupille(monde)
