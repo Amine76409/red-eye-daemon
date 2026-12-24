@@ -16,9 +16,10 @@ Pour taper "stop" depuis n'importe où, installe la librairie keyboard :
 Sans elle, "stop" marche quand une fenêtre du programme est active,
 et la touche Échap reste alors en secours pour ne jamais rester bloqué.
 
-Sécurité : il y a un nombre maximum d'yeux (MAX_EYES), le PC ne gèle pas.
+Sécurité : il y a un nombre maximum d'yeux, le PC ne gèle pas.
 
 Lancer :  python eye_daemon.py
+Options : python eye_daemon.py --help
 """
 
 import ctypes
@@ -29,7 +30,8 @@ import tkinter as tk
 
 from fenetre import EyeWindow
 from monde import Monde
-from reglages import DUREE_BUG, FPS, MAX_EYES, SECRET_CODE, SOMMEIL, TAILLE_LETTRE
+from options import lire_options
+from reglages import DUREE_BUG, SECRET_CODE, SOMMEIL
 from rendu import Lettres
 
 # On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
@@ -61,13 +63,14 @@ def image_nette():
 # ---------------- Le programme ----------------
 
 class App:
-    def __init__(self):
+    def __init__(self, options):
+        self.options = options
         image_nette()
         self.root = tk.Tk()
         self.monde = Monde()
         # Sur un écran zoomé (125 %, 150 %...), les lettres grandissent aussi
         zoom = self.root.winfo_fpixels("1i") / 96
-        self.lettres = Lettres(max(6, round(TAILLE_LETTRE * zoom)))
+        self.lettres = Lettres(max(6, round(options.taille * zoom)))
         self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon",
                                self.lettres)]
         self.final = False
@@ -132,7 +135,7 @@ class App:
             self.go_fullscreen()
 
     def spawn_eye(self, _double=True):
-        if self.final or len(self.eyes) >= MAX_EYES + 1:
+        if self.final or len(self.eyes) >= self.options.yeux + 1:
             return
         top = tk.Toplevel(self.root)
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
@@ -142,8 +145,8 @@ class App:
                               "DONT_LOOK_AWAY", "EYE_SPAWN // ACTIVE"])
         self.eyes.append(EyeWindow(self, top, 60, 20, name, self.lettres))
         log("SPAWN", f"new eye process: {name}")
-        # Chaque œil qui s'ouvre en fait apparaître un autre (jusqu'au plafond MAX_EYES)
-        if _double and len(self.eyes) < MAX_EYES + 1:
+        # Chaque œil qui s'ouvre en fait apparaître un autre (jusqu'au plafond)
+        if _double and len(self.eyes) < self.options.yeux + 1:
             self.root.after(120, lambda: self.spawn_eye(_double=True))
 
     def show_error(self):
@@ -198,8 +201,8 @@ class App:
                 self.eyes.remove(eye)        # fenêtre déjà fermée
         # On enlève le temps du dessin pour garder un rythme régulier
         passe = time.perf_counter() - debut
-        self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
+        self.root.after(max(1, round((1 / self.options.fps - passe) * 1000)), self.tick)
 
 
 if __name__ == "__main__":
-    App()
+    App(lire_options())

@@ -29,8 +29,10 @@ if not defined PY (
 )
 
 REM --- 2) On installe les modules (numpy, pillow, keyboard) ---
-echo [1/2] Installation des modules...
-%PY% -m pip install -r requirements.txt
+REM     (seulement s'il en manque un : le lancement est bien plus rapide)
+echo [1/2] Verification des modules...
+%PY% -c "import numpy, keyboard, PIL.ImageTk" >nul 2>&1
+if errorlevel 1 %PY% -m pip install -r requirements.txt
 if errorlevel 1 (
     echo.
     echo [ERREUR] L'installation des modules a echoue.
@@ -41,6 +43,6 @@ if errorlevel 1 (
 REM --- 3) On lance le programme ---
 echo.
 echo [2/2] Lancement... (tape "stop" pour arreter)
-%PY% eye_daemon.py
+%PY% eye_daemon.py %*
 
 pause
