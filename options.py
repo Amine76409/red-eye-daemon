@@ -19,8 +19,8 @@ def lire_options(arguments=None):
     p = argparse.ArgumentParser(description="Un œil rouge qui suit ta souris.")
     p.add_argument("--fps", type=entre(5, 144), default=FPS,
                    help=f"images par seconde (normal : {FPS})")
-    p.add_argument("--yeux", type=entre(0, 12), default=MAX_EYES,
-                   help=f"nombre maximum de petits yeux (normal : {MAX_EYES})")
+    p.add_argument("--yeux", type=entre(0, 50), default=MAX_EYES,
+                   help=f"nombre de petits yeux qui s'ouvrent (normal : {MAX_EYES})")
     p.add_argument("--taille", type=entre(6, 30), default=TAILLE_LETTRE,
                    help=f"taille des lettres (normal : {TAILLE_LETTRE})")
     return p.parse_args(arguments)

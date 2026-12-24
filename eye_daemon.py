@@ -2,7 +2,7 @@
 Red Eye Daemon : un œil rouge en ASCII qui suit ta souris.
 
 Essaie de fermer la fenêtre... il n'aime pas ça :
-  - d'autres yeux apparaissent,
+  - 50 autres yeux apparaissent,
   - un faux message d'erreur s'affiche,
   - les pupilles deviennent des fentes de prédateur,
   - à la fin, il prend tout l'écran.
@@ -32,7 +32,7 @@ from compteur import Compteur
 from fenetre import EyeWindow
 from monde import Monde
 from options import lire_options
-from reglages import DUREE_BUG, SECRET_CODE, SOMMEIL
+from reglages import BUDGET, DUREE_BUG, PETIT_OEIL, SECRET_CODE, SOMMEIL
 from rendu import Lettres
 
 # On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
@@ -75,6 +75,8 @@ class App:
         self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon",
                                self.lettres)]
         self.final = False
+        self.arrivee = False       # True = des yeux sont en train de s'ouvrir
+        self.tour = 0              # le prochain œil à dessiner
         self.typed = ""          # ce que l'utilisateur tape (pour le mot de passe)
         self.global_typed = ""
         self.stop = False        # True = il faut tout fermer
@@ -133,9 +135,8 @@ class App:
         log("ERROR", f"CLOSE_DENIED (tentative {self.monde.colere}) — process cannot be terminated")
         if self.final:
             return
-        # Plus tu insistes, plus il y a d'yeux
-        for _ in range(min(self.monde.colere, 3)):
-            self.spawn_eye()
+        # Il voulait fermer ? Tous les autres yeux arrivent
+        self.appeler_les_yeux()
         if self.monde.colere >= 3:
             self.show_error()
         if self.monde.colere >= 5 and not self.monde.slit:
@@ -144,20 +145,27 @@ class App:
         if self.monde.colere >= 7:
             self.go_fullscreen()
 
-    def spawn_eye(self, _double=True):
-        if self.final or len(self.eyes) >= self.options.yeux + 1:
+    def appeler_les_yeux(self):
+        """Ouvre les petits yeux un par un, très vite, jusqu'au maximum."""
+        if not self.arrivee and len(self.eyes) <= self.options.yeux:
+            self.arrivee = True
+            log("ALERT", f"calling {self.options.yeux} eyes...")
+            self.spawn_eye()
+
+    def spawn_eye(self):
+        if self.final or self.stop or len(self.eyes) > self.options.yeux:
+            self.arrivee = False
             return
         top = tk.Toplevel(self.root)
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-        larg, haut = 60 * self.lettres.larg + 30, 20 * self.lettres.haut + 60
+        cols, rows = PETIT_OEIL
+        larg, haut = cols * self.lettres.larg + 30, rows * self.lettres.haut + 60
         top.geometry(f"+{random.randint(0, max(sw - larg, 1))}+{random.randint(0, max(sh - haut, 1))}")
         name = random.choice(["EYE_01.EXE — WATCHING", "WATCHDOG.DLL", "SEE_YOU.EXE",
                               "DONT_LOOK_AWAY", "EYE_SPAWN // ACTIVE"])
-        self.eyes.append(EyeWindow(self, top, 60, 20, name, self.lettres))
-        log("SPAWN", f"new eye process: {name}")
-        # Chaque œil qui s'ouvre en fait apparaître un autre (jusqu'au plafond)
-        if _double and len(self.eyes) < self.options.yeux + 1:
-            self.root.after(120, lambda: self.spawn_eye(_double=True))
+        self.eyes.append(EyeWindow(self, top, cols, rows, name, self.lettres))
+        log("SPAWN", f"eye {len(self.eyes) - 1}/{self.options.yeux}: {name}")
+        self.root.after(25, self.spawn_eye)
 
     def show_error(self):
         """Un faux message d'erreur (fermable, il ne fait rien de grave)."""
@@ -175,7 +183,7 @@ class App:
 
         def ok():
             box.destroy()
-            self.spawn_eye()
+            self.appeler_les_yeux()
 
         tk.Button(box, text="OK", command=ok, bg="#ff2020", fg="white", width=10,
                   relief="flat").pack(side="right")
@@ -209,11 +217,13 @@ class App:
         if dort != dormait:
             log("STATUS", "falling asleep..." if dort else "I SEE YOU MOVING", GRY if dort else RED)
         # En plein écran, on ne voit que le dernier œil : inutile de dessiner les autres
-        for eye in self.eyes[-1:] if self.final else list(self.eyes):
-            try:
-                eye.draw(self.monde)
-            except tk.TclError:
-                self.eyes.remove(eye)        # fenêtre déjà fermée
+        yeux = self.eyes[-1:] if self.final else self.eyes
+        # Avec 50 yeux, on dessine chacun son tour, sans dépasser le temps prévu
+        for _ in range(len(yeux)):
+            self.tour = (self.tour + 1) % len(yeux)
+            yeux[self.tour].draw(self.monde)
+            if time.perf_counter() - debut > BUDGET:
+                break
         # On enlève le temps du dessin pour garder un rythme régulier
         passe = time.perf_counter() - debut
         self.compteur.ajouter(self.monde.t, passe)

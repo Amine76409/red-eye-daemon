@@ -3,6 +3,7 @@
 import math
 import random
 import tkinter as tk
+from functools import lru_cache
 
 import numpy as np
 from PIL import ImageTk
@@ -13,11 +14,17 @@ from reglages import BG, BLOC_COLONNES, BLOC_LIGNES, DUREE_BLINK, PRECISION, SOM
 HASARD = np.random.default_rng()
 
 
+@lru_cache(maxsize=4)
+def grille(cols, rows):
+    """Les yeux de même taille partagent la même grille."""
+    return EyeShape(cols, rows)
+
+
 class EyeWindow:
     def __init__(self, app, win, cols, rows, title, lettres):
         self.app, self.win = app, win
         self.lettres = lettres                           # partagées entre tous les yeux
-        self.shape = EyeShape(cols, rows)
+        self.shape = grille(cols, rows)
         win.title(title)
         win.configure(bg="#ff2020", padx=2, pady=2)      # bordure rouge
         larg, haut = cols * lettres.larg, rows * lettres.haut
@@ -51,6 +58,7 @@ class EyeWindow:
         self.prochain_ecart = 0.0
         self.position = None
         self.etat = None
+        self.dt = self.dernier = 0.0
         win.bind("<Configure>", self.oublier_position)
 
     def on_close(self):
@@ -100,7 +108,7 @@ class EyeWindow:
             self.prochain_ecart = monde.t + random.uniform(0.4, 2.0)
         elif monde.immobile == 0:
             self.ecart = (0.0, 0.0)
-        part = 1 - math.exp(-monde.dt * self.vivacite)
+        part = 1 - math.exp(-self.dt * self.vivacite)
         self.regard_x += (dx + self.ecart[0] - self.regard_x) * part
         self.regard_y += (dy + self.ecart[1] - self.regard_y) * part
         return self.regard_x, self.regard_y
@@ -111,12 +119,14 @@ class EyeWindow:
         x, y, larg, haut = self.lire_position()
         distance = math.hypot(px - x - larg / 2, py - y - haut / 2) / larg
         but = 0.17 + 0.07 * max(0, 1 - distance) - 0.07 * min(1, monde.vitesse / 3000)
-        self.pupille += (but - self.pupille) * (1 - math.exp(-monde.dt * 6))
+        self.pupille += (but - self.pupille) * (1 - math.exp(-self.dt * 6))
         return self.pupille + 0.012 * math.sin(monde.t * 2)      # elle respire
 
     def draw(self, monde):
         """Dessine l'œil. Renvoie False s'il n'y avait rien à changer."""
         t = monde.t
+        self.dt = min(t - self.dernier, 0.2)     # temps depuis SON dernier dessin
+        self.dernier = t
         # Clignement des yeux de temps en temps
         if t > self.next_blink:
             self.debut_blink = t
@@ -127,7 +137,7 @@ class EyeWindow:
         self.blink = math.sin(math.pi * avance) if avance < 1 else 0.0
         # Plus rien ne bouge : il s'endort doucement, et se réveille d'un coup
         but = 0.8 if monde.immobile > SOMMEIL else 0.0
-        self.sommeil += (but - self.sommeil) * (1 - math.exp(-monde.dt * (12 if but == 0 else 0.5)))
+        self.sommeil += (but - self.sommeil) * (1 - math.exp(-self.dt * (12 if but == 0 else 0.5)))
         self.blink = max(self.blink, self.sommeil)
 
         dx, dy = self.bouger_regard(monde)

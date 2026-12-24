@@ -3,14 +3,14 @@
 Un œil rouge en ASCII art qui **suit ta souris**… et qui refuse de se fermer.
 
 - Approche la souris de la croix ❌ : il te surveille.
-- Clique sur la croix : d'autres yeux apparaissent (ça double à chaque fois, jusqu'à un maximum).
+- Clique sur la croix : **50 autres yeux** s'ouvrent en rafale.
 - Insiste : un faux message **CRITICAL ERROR — CANNOT TERMINATE PROCESS** s'affiche.
 - Insiste encore : les pupilles deviennent des **fentes de prédateur**.
 - À la fin : un œil géant prend tout l'écran.
 - Ne bouge plus pendant 20 secondes : il s'endort… jusqu'à ce que tu bouges.
 - Plus tu insistes, plus l'œil se remplit de sang, et l'image bugge.
 
-> Blague **sans danger** : il y a un nombre maximum d'yeux, le PC ne gèle pas.
+> Blague **sans danger** : il y a un nombre maximum d'yeux (50), le PC ne gèle pas.
 
 ## Lancer (le plus simple)
 
@@ -38,7 +38,7 @@ python eye_daemon.py --fps 30 --yeux 4 --taille 14
 | Option | Rôle | Normal |
 |---|---|---|
 | `--fps` | images par seconde (5 à 144) | 60 |
-| `--yeux` | nombre maximum de petits yeux (0 à 12) | 8 |
+| `--yeux` | nombre de petits yeux qui s'ouvrent (0 à 50) | 50 |
 | `--taille` | taille des lettres (6 à 30) | 11 |
 
 La touche **F3** affiche la vitesse en direct.
@@ -59,7 +59,8 @@ Comment c'est possible :
 3. L'iris est calculé **seulement dans sa zone**.
 4. Les lettres sont **dessinées à l'avance** dans toutes les couleurs, puis recopiées.
 5. L'image est coupée en blocs : seuls ceux qui **changent** vont à l'écran.
-6. Si rien ne bouge, il n'y a **aucun calcul**.
+6. Avec 50 yeux, chacun est dessiné **à son tour**, sans dépasser 12 ms par image.
+7. Si rien ne bouge, il n'y a **aucun calcul**.
 
 ## Les fichiers
 

@@ -8,6 +8,8 @@ DUREE_BLINK = 0.28        # durée d'un clignement, en secondes
 SOMMEIL = 20              # secondes sans bouger la souris avant de s'endormir
 DUREE_BUG = 0.35          # durée du bug d'image quand on clique sur la croix
 BG = "#050000"
-MAX_EYES = 8              # nombre maximum de petites fenêtres
+MAX_EYES = 50             # nombre de petits yeux qui s'ouvrent quand on veut fermer
+PETIT_OEIL = 44, 15       # taille d'un petit œil, en lettres
+BUDGET = 0.012            # temps maximum pour dessiner à chaque image, en secondes
 SHADES = " .:-=+*#%@"     # du plus sombre au plus clair
 SECRET_CODE = "stop"      # mot de passe à taper pour tout fermer
