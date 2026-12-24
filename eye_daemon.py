@@ -28,6 +28,8 @@ import tkinter as tk
 
 import numpy as np
 
+from reglages import BG, FONT, FPS, MAX_EYES, SECRET_CODE, SHADES
+
 # On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
 # Si elle n'est pas installée, le mot de passe marche quand même, mais
 # seulement quand une fenêtre du programme est active.
@@ -36,14 +38,6 @@ try:
     HAS_KEYBOARD = True
 except ImportError:
     HAS_KEYBOARD = False
-
-# ---------------- Réglages ----------------
-FPS = 15
-FONT = ("Consolas", 8)
-BG = "#050000"
-MAX_EYES = 8              # nombre maximum de petites fenêtres
-SHADES = " .:-=+*#%@"     # du plus sombre au plus clair
-SECRET_CODE = "stop"      # mot de passe à taper pour tout fermer
 
 # Couleurs pour le terminal (VS Code les affiche)
 RED, YEL, GRY, RST = "\033[91m", "\033[93m", "\033[90m", "\033[0m"
