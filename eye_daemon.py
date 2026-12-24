@@ -127,3 +127,19 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     level = np.clip((lum * (len(SHADES) - 1)).astype(int), 0, len(SHADES) - 1)
     chars = np.array(list(SHADES))[level]
     return chars, rgb
+
+
+# ---------------- Une fenêtre avec un œil ----------------
+
+class EyeWindow:
+    def __init__(self, app, win, cols, rows, title):
+        self.app, self.win = app, win
+        self.shape = EyeShape(cols, rows)
+        win.title(title)
+        win.configure(bg="#ff2020", padx=2, pady=2)      # bordure rouge
+        self.text = tk.Text(win, width=cols, height=rows, bg=BG, font=FONT,
+                            bd=0, highlightthickness=0, wrap="none", cursor="crosshair")
+        self.text.pack(fill="both", expand=True)
+        self.tags = set()
+        self.blink = 0.0
+        self.next_blink = random.uniform(2, 6)
