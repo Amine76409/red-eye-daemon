@@ -76,6 +76,7 @@ class App:
         self.final = False
         self.typed = ""          # ce que l'utilisateur tape (pour le mot de passe)
         self.global_typed = ""
+        self.stop = False        # True = il faut tout fermer
         self.root.bind_all("<Key>", self.on_key)   # mot de passe (fenêtre active)
 
         # Sortie : le mot de passe "stop". Pas de touche Échap.
@@ -84,7 +85,7 @@ class App:
             log("STATUS", f"seule sortie : tape '{SECRET_CODE}' n'importe où", GRY)
         else:
             # keyboard absent : on garde Échap en SECOURS pour ne jamais rester bloqué
-            self.root.bind_all("<Escape>", lambda e: self.quit())
+            self.root.bind_all("<Escape>", self.on_escape)
             log("STATUS", f"tape '{SECRET_CODE}' (fenêtre active) — Échap en secours", GRY)
 
         log("DAEMON", f"Red-Eye-Daemon v1.0 — PID {os.getpid()}")
@@ -92,21 +93,24 @@ class App:
         self.tick()
         self.root.mainloop()
 
+    def on_escape(self, event):
+        self.stop = True
+
     def on_key(self, event):
         """Mot de passe tapé quand une fenêtre du programme est active."""
         self.typed = (self.typed + event.char)[-len(SECRET_CODE):]
         if self.typed.lower() == SECRET_CODE:
-            self.quit()
+            self.stop = True
 
     def on_global_key(self, event):
         """Mot de passe tapé n'importe où sur le PC (librairie keyboard).
-        Cette fonction tourne dans un autre thread : on renvoie l'arrêt
-        vers tkinter avec after() pour que ce soit sans danger."""
+        Cette fonction tourne dans un autre thread : elle ne touche pas à
+        tkinter, elle lève juste un drapeau."""
         name = getattr(event, "name", "") or ""
         if len(name) == 1:
             self.global_typed = (self.global_typed + name)[-len(SECRET_CODE):]
             if self.global_typed.lower() == SECRET_CODE:
-                self.root.after(0, self.quit)
+                self.stop = True           # lu par tick(), dans le bon thread
 
     def quit(self):
         log("EXIT", "daemon stopped. bye.", GRY)
@@ -182,9 +186,14 @@ class App:
         # Juste assez de lettres pour remplir l'écran
         cols, rows = sw // self.lettres.larg + 1, sh // self.lettres.haut + 1
         self.eyes.append(EyeWindow(self, top, cols, rows, "IT SEES YOU", self.lettres))
-        log("ALERT", "IT SEES YOU // IT SEES YOU // IT SEES YOU   (Échap = quitter)")
+        log("ALERT", "IT SEES YOU // IT SEES YOU // IT SEES YOU")
+        log("STATUS", f"pour sortir : tape '{SECRET_CODE}'", GRY)
+        top.focus_force()        # pour que le mot de passe marche tout de suite
 
     def tick(self):
+        if self.stop:
+            self.quit()
+            return
         debut = time.perf_counter()
         self.monde.avancer()
         # La souris est lue une seule fois pour tous les yeux
