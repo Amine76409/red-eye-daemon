@@ -268,6 +268,9 @@ class App:
             self.spawn_eye()
         if self.anger >= 3:
             self.show_error()
+        if self.anger >= 5 and not self.slit:
+            self.slit = True
+            log("ALERT", "PREDATOR MODE ENGAGED")
 
     def spawn_eye(self, _double=True):
         if len(self.eyes) >= MAX_EYES + 1:
