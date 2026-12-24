@@ -1,5 +1,6 @@
 """Ce que tous les yeux partagent : l'heure, la souris, l'humeur."""
 
+import math
 import time
 
 
@@ -9,6 +10,7 @@ class Monde:
         self.t = 0.0              # temps écoulé, en secondes
         self.dt = 0.0             # temps depuis l'image d'avant
         self.souris = (0, 0)      # position de la souris sur l'écran
+        self.vitesse = 0.0        # vitesse de la souris, en pixels par seconde
         self.immobile = 0.0       # temps depuis le dernier mouvement de la souris
         self.slit = False         # mode prédateur
 
@@ -24,4 +26,6 @@ class Monde:
             self.immobile += self.dt
         else:
             self.immobile = 0.0
+        chemin = math.dist(position, self.souris)
+        self.vitesse += (chemin / max(self.dt, 0.001) - self.vitesse) * min(1, self.dt * 10)
         self.souris = position

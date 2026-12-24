@@ -5,8 +5,6 @@ Chaque case de l'image est un seul nombre, le "code" :
 C'est bien plus rapide que de garder 3 nombres (rouge, vert, bleu) par case.
 """
 
-import math
-
 import numpy as np
 
 from reglages import SHADES
@@ -99,7 +97,7 @@ def dessiner_blanc(shape):
     return coder(couleur, 0.30 + 0.25 * shape.noise)
 
 
-def dessiner_iris(u, v, n, slit, t):
+def dessiner_iris(u, v, n, slit, pupille):
     """L'iris, la pupille et les reflets. u et v partent du centre de l'iris."""
     d = np.sqrt(u ** 2 + v ** 2)
     streak = 0.5 + 0.5 * np.sin(np.arctan2(v, u) * 45 + n * 2)
@@ -109,10 +107,10 @@ def dessiner_iris(u, v, n, slit, t):
 
     # La pupille : ronde, ou fente de prédateur
     if slit:
-        half = 0.07 * np.sqrt(np.clip(1 - (v / (R * 0.95)) ** 2, 0, 1))
+        half = 0.4 * pupille * np.sqrt(np.clip(1 - (v / (R * 0.95)) ** 2, 0, 1))
         pupil = np.abs(u) < half + 0.01
     else:
-        pupil = d < 0.17 + 0.02 * math.sin(t * 2)
+        pupil = d < pupille
     codes[pupil] = coder(PUPILLE, 0)
 
     # Reflets de lumière
@@ -122,9 +120,10 @@ def dessiner_iris(u, v, n, slit, t):
     return codes, d < R
 
 
-def draw_eye(shape, look_x, look_y, slit, t, blink):
+def draw_eye(shape, look_x, look_y, slit, pupille, blink):
     """Calcule une image : renvoie un tableau de codes.
 
+    pupille : rayon de la pupille.
     blink : 0 = œil ouvert, 1 = œil fermé.
     """
     # La paupière du haut descend beaucoup, celle du bas remonte un peu
@@ -138,7 +137,7 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     iy = look_y * 0.22
     zone = shape.zone(ix, iy, R)        # on ne calcule que cette partie
     iris, rond = dessiner_iris(shape.u[zone] - ix, shape.v[zone] - iy,
-                               shape.noise[zone], slit, t)
+                               shape.noise[zone], slit, pupille)
     np.copyto(codes[zone], iris, where=ouvert[zone] & rond)
 
     # Le bord de la paupière descend avec elle

@@ -37,6 +37,7 @@ class EyeWindow:
         self.next_blink = random.uniform(2, 6)
         win.protocol("WM_DELETE_WINDOW", self.on_close)
         self.near_close = False
+        self.pupille = 0.17
         # Le regard glisse vers la souris au lieu de sauter dessus
         self.regard_x = self.regard_y = 0.0
         self.vivacite = random.uniform(9, 16)            # chaque œil a son caractère
@@ -92,6 +93,15 @@ class EyeWindow:
         self.regard_y += (dy + self.ecart[1] - self.regard_y) * part
         return self.regard_x, self.regard_y
 
+    def bouger_pupille(self, monde):
+        """La pupille s'ouvre quand la souris est proche, se serre quand elle va vite."""
+        px, py = monde.souris
+        x, y, larg, haut = self.lire_position()
+        distance = math.hypot(px - x - larg / 2, py - y - haut / 2) / larg
+        but = 0.17 + 0.07 * max(0, 1 - distance) - 0.07 * min(1, monde.vitesse / 3000)
+        self.pupille += (but - self.pupille) * (1 - math.exp(-monde.dt * 6))
+        return self.pupille + 0.012 * math.sin(monde.t * 2)      # elle respire
+
     def draw(self, monde):
         """Dessine l'œil. Renvoie False s'il n'y avait rien à changer."""
         t = monde.t
@@ -105,14 +115,15 @@ class EyeWindow:
         self.blink = math.sin(math.pi * avance) if avance < 1 else 0.0
 
         dx, dy = self.bouger_regard(monde)
+        pupille = self.bouger_pupille(monde)
 
         # Rien n'a bougé depuis l'image d'avant ? On ne recalcule rien.
         etat = (round(dx * PRECISION), round(dy * PRECISION), round(self.blink * 40),
-                round(math.sin(t * 2) * 6), monde.slit)
+                round(pupille * 250), monde.slit)
         if etat == self.etat:
             return False
         self.etat = etat
-        codes = draw_eye(self.shape, dx, dy, monde.slit, t, self.blink)
+        codes = draw_eye(self.shape, dx, dy, monde.slit, pupille, self.blink)
         self.afficher(codes)
         return True
 
