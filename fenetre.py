@@ -6,8 +6,10 @@ import tkinter as tk
 
 import numpy as np
 
-from dessin import EyeShape, draw_eye
-from reglages import BG, FONT
+from dessin import NB, PALETTE, EyeShape, draw_eye
+from reglages import BG, FONT, SHADES
+
+LETTRES = np.array(list(SHADES))
 
 
 class EyeWindow:
@@ -19,7 +21,9 @@ class EyeWindow:
         self.text = tk.Text(win, width=cols, height=rows, bg=BG, font=FONT,
                             bd=0, highlightthickness=0, wrap="none", cursor="crosshair")
         self.text.pack(fill="both", expand=True)
-        self.tags = set()
+        # Une étiquette par couleur de la palette, créée une seule fois
+        for i, (r, g, b) in enumerate(PALETTE):
+            self.text.tag_configure(f"c{i}", foreground=f"#{r:02x}{g:02x}{b:02x}")
         self.blink = 0.0
         self.next_blink = random.uniform(2, 6)
         win.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -49,13 +53,6 @@ class EyeWindow:
         self.near_close = near
         return dx, dy
 
-    def tag_for(self, r, g, b):
-        name = "#%02x%02x%02x" % (r, g, b)
-        if name not in self.tags:
-            self.text.tag_configure(name, foreground=name)
-            self.tags.add(name)
-        return name
-
     def draw(self, t, slit):
         # Clignement des yeux de temps en temps
         if t > self.next_blink:
@@ -64,20 +61,20 @@ class EyeWindow:
         self.blink = max(0.0, self.blink - 0.25)
 
         dx, dy = self.look_at_mouse()
-        chars, rgb = draw_eye(self.shape, dx, dy, slit, t, self.blink)
-        q = (np.clip(rgb, 0, 255) // 24 * 24 + 12).clip(0, 255).astype(int)
+        codes = draw_eye(self.shape, dx, dy, slit, t, self.blink)
+        lettres = LETTRES[codes % NB]
+        couleurs = codes // NB
 
+        # On regroupe les cases voisines de la même couleur
         args = []
-        for row in range(self.shape.rows):
-            run, run_tag = "", None
-            for col in range(self.shape.cols):
-                tag = self.tag_for(*q[row, col])
-                if tag != run_tag and run:
-                    args += [run, run_tag]
-                    run = ""
-                run_tag = tag
-                run += chars[row, col]
-            args += [run + "\n", run_tag]
+        for ligne, coul in zip(lettres, couleurs):
+            coupes = np.flatnonzero(np.diff(coul)) + 1
+            texte = "".join(ligne)
+            debut = 0
+            for fin in [*coupes.tolist(), len(texte)]:
+                args += [texte[debut:fin], f"c{coul[debut]}"]
+                debut = fin
+            args += ["\n", ""]
         self.text.config(state="normal")
         self.text.delete("1.0", "end")
         self.text.insert("1.0", *args)
