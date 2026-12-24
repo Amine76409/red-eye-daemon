@@ -28,7 +28,7 @@ if not defined PY (
     exit /b 1
 )
 
-REM --- 2) On installe les modules (numpy, keyboard) ---
+REM --- 2) On installe les modules (numpy, pillow, keyboard) ---
 echo [1/2] Installation des modules...
 %PY% -m pip install -r requirements.txt
 if errorlevel 1 (
