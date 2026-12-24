@@ -18,6 +18,8 @@ BLANC, VEINE = 8, 9
 IRIS, NB_RAIE, NB_ANNEAU = 10, 8, 6
 PUPILLE, REFLET, PAUPIERE = 58, 59, 60
 
+NB_COLERE = 6      # du blanc calme au blanc plein de sang
+
 
 def creer_palette():
     """Renvoie la liste de toutes les couleurs (rouge, vert, bleu)."""
@@ -63,7 +65,7 @@ class EyeShape:
         self.noise = rng.random((rows, cols), dtype=np.float32)
         # La peau et le blanc de l'œil ne bougent jamais : on les garde
         self.peau, self.bord = dessiner_peau(self)
-        self.blanc = dessiner_blanc(self)
+        self.blancs = [dessiner_blanc(self, i) for i in range(NB_COLERE)]
 
     def zone(self, x, y, rayon):
         """Le petit rectangle de cases qui contient un cercle."""
@@ -90,11 +92,11 @@ def dessiner_peau(shape):
     return codes, bord
 
 
-def dessiner_blanc(shape):
-    """Le blanc de l'œil (rougeâtre, avec des veines)."""
+def dessiner_blanc(shape, colere):
+    """Le blanc de l'œil : plus il est en colère, plus il a de veines."""
     veins = 0.5 + 0.5 * np.sin(np.arctan2(shape.v, shape.u) * 25 + shape.noise * 3)
-    couleur = np.where(veins > 0.85, VEINE, BLANC)
-    return coder(couleur, 0.30 + 0.25 * shape.noise)
+    couleur = np.where(veins > 0.85 - 0.17 * colere, VEINE, BLANC)
+    return coder(couleur, 0.30 + 0.04 * colere + 0.25 * shape.noise)
 
 
 def dessiner_iris(u, v, n, slit, pupille):
@@ -120,17 +122,18 @@ def dessiner_iris(u, v, n, slit, pupille):
     return codes, d < R
 
 
-def draw_eye(shape, look_x, look_y, slit, pupille, blink):
+def draw_eye(shape, look_x, look_y, slit, pupille, blink, colere=0):
     """Calcule une image : renvoie un tableau de codes.
 
     pupille : rayon de la pupille.
     blink : 0 = œil ouvert, 1 = œil fermé.
+    colere : 0 = calme, puis de plus en plus de veines.
     """
     # La paupière du haut descend beaucoup, celle du bas remonte un peu
     haut = shape.lid * (1.8 * blink - 1)
     bas = shape.lid * (1 - 0.2 * blink)
     ouvert = (shape.v > haut) & (shape.v < bas) & ~shape.bord
-    codes = np.where(ouvert, shape.blanc, shape.peau)
+    codes = np.where(ouvert, shape.blancs[min(colere, NB_COLERE - 1)], shape.peau)
 
     # L'iris regarde vers la souris
     ix = look_x * shape.A * 0.45

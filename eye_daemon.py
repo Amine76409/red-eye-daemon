@@ -57,7 +57,6 @@ class App:
         self.lettres = Lettres()
         self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon",
                                self.lettres)]
-        self.anger = 0             # nombre de tentatives de fermeture
         self.final = False
         self.typed = ""          # ce que l'utilisateur tape (pour le mot de passe)
         self.global_typed = ""
@@ -103,19 +102,19 @@ class App:
         log("WARN", "cursor approaching [X] close button...", YEL)
 
     def close_attempt(self, eye):
-        self.anger += 1
-        log("ERROR", f"CLOSE_DENIED (tentative {self.anger}) — process cannot be terminated")
+        self.monde.colere += 1
+        log("ERROR", f"CLOSE_DENIED (tentative {self.monde.colere}) — process cannot be terminated")
         if self.final:
             return
         # Plus tu insistes, plus il y a d'yeux
-        for _ in range(min(self.anger, 3)):
+        for _ in range(min(self.monde.colere, 3)):
             self.spawn_eye()
-        if self.anger >= 3:
+        if self.monde.colere >= 3:
             self.show_error()
-        if self.anger >= 5 and not self.monde.slit:
+        if self.monde.colere >= 5 and not self.monde.slit:
             self.monde.slit = True
             log("ALERT", "PREDATOR MODE ENGAGED")
-        if self.anger >= 7:
+        if self.monde.colere >= 7:
             self.go_fullscreen()
 
     def spawn_eye(self, _double=True):

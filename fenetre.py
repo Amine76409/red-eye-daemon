@@ -124,11 +124,12 @@ class EyeWindow:
 
         # Rien n'a bougé depuis l'image d'avant ? On ne recalcule rien.
         etat = (round(dx * PRECISION), round(dy * PRECISION), round(self.blink * 40),
-                round(pupille * 250), monde.slit)
+                round(pupille * 250), monde.slit, monde.colere)
         if etat == self.etat:
             return False
         self.etat = etat
-        codes = draw_eye(self.shape, dx, dy, monde.slit, pupille, self.blink)
+        codes = draw_eye(self.shape, dx, dy, monde.slit, pupille, self.blink,
+                         monde.colere)
         self.afficher(codes)
         return True
 
