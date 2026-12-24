@@ -122,6 +122,14 @@ def dessiner_iris(u, v, n, slit, pupille):
     return codes, d < R
 
 
+def bugger(codes, hasard):
+    """Décale des lignes au hasard, comme une vieille télé cassée."""
+    codes = codes.copy()
+    for ligne in hasard.integers(0, len(codes), len(codes) // 3):
+        codes[ligne] = np.roll(codes[ligne], hasard.integers(-12, 13))
+    return codes
+
+
 def draw_eye(shape, look_x, look_y, slit, pupille, blink, colere=0):
     """Calcule une image : renvoie un tableau de codes.
 

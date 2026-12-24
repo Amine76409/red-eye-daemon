@@ -12,6 +12,7 @@ class Monde:
         self.souris = (0, 0)      # position de la souris sur l'écran
         self.vitesse = 0.0        # vitesse de la souris, en pixels par seconde
         self.immobile = 0.0       # temps depuis le dernier mouvement de la souris
+        self.fin_bug = 0.0        # moment où l'image arrête de bugger
         self.colere = 0           # nombre de tentatives de fermeture
         self.slit = False         # mode prédateur
 

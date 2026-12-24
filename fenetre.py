@@ -7,8 +7,10 @@ import tkinter as tk
 import numpy as np
 from PIL import ImageTk
 
-from dessin import EyeShape, draw_eye
+from dessin import EyeShape, bugger, draw_eye
 from reglages import BG, BLOC_COLONNES, BLOC_LIGNES, DUREE_BLINK, PRECISION, SOMMEIL
+
+HASARD = np.random.default_rng()
 
 
 class EyeWindow:
@@ -125,12 +127,13 @@ class EyeWindow:
         # Rien n'a bougé depuis l'image d'avant ? On ne recalcule rien.
         etat = (round(dx * PRECISION), round(dy * PRECISION), round(self.blink * 40),
                 round(pupille * 250), monde.slit, monde.colere)
-        if etat == self.etat:
+        bug = t < monde.fin_bug
+        if etat == self.etat and not bug:
             return False
-        self.etat = etat
+        self.etat = None if bug else etat      # après un bug, on redessine tout propre
         codes = draw_eye(self.shape, dx, dy, monde.slit, pupille, self.blink,
                          monde.colere)
-        self.afficher(codes)
+        self.afficher(bugger(codes, HASARD) if bug else codes)
         return True
 
     def afficher(self, codes):

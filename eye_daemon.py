@@ -28,7 +28,7 @@ import tkinter as tk
 
 from fenetre import EyeWindow
 from monde import Monde
-from reglages import FPS, MAX_EYES, SECRET_CODE, SOMMEIL
+from reglages import DUREE_BUG, FPS, MAX_EYES, SECRET_CODE, SOMMEIL
 from rendu import Lettres
 
 # On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
@@ -103,6 +103,7 @@ class App:
 
     def close_attempt(self, eye):
         self.monde.colere += 1
+        self.monde.fin_bug = self.monde.t + DUREE_BUG
         log("ERROR", f"CLOSE_DENIED (tentative {self.monde.colere}) — process cannot be terminated")
         if self.final:
             return
