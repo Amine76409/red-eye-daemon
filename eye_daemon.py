@@ -203,3 +203,35 @@ class EyeWindow:
         self.text.delete("1.0", "end")
         self.text.insert("1.0", *args)
         self.text.config(state="disabled")
+
+
+# ---------------- Le programme ----------------
+
+class App:
+    def __init__(self):
+        self.root = tk.Tk()
+        self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon")]
+        self.anger = 0             # nombre de tentatives de fermeture
+        self.slit = False          # mode prédateur
+        self.final = False
+        self.t = 0.0
+        log("DAEMON", f"Red-Eye-Daemon v1.0 — PID {os.getpid()}")
+        log("STATUS", "watching cursor...", GRY)
+        self.tick()
+        self.root.mainloop()
+
+    def tick(self):
+        for eye in list(self.eyes):
+            try:
+                # La grande fenêtre finale est rafraîchie moins souvent (elle est grosse)
+                if eye.shape.cols > 150 and int(self.t * FPS) % 2:
+                    continue
+                eye.draw(self.t, self.slit)
+            except tk.TclError:
+                self.eyes.remove(eye)        # fenêtre déjà fermée
+        self.t += 1 / FPS
+        self.root.after(int(1000 / FPS), self.tick)
+
+
+if __name__ == "__main__":
+    App()
