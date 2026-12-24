@@ -36,6 +36,11 @@ class EyeWindow:
         self.next_blink = random.uniform(2, 6)
         win.protocol("WM_DELETE_WINDOW", self.on_close)
         self.near_close = False
+        # Le regard glisse vers la souris au lieu de sauter dessus
+        self.regard_x = self.regard_y = 0.0
+        self.vivacite = random.uniform(9, 16)            # chaque œil a son caractère
+        self.ecart = (0.0, 0.0)
+        self.prochain_ecart = 0.0
         self.position = None
         self.etat = None
         win.bind("<Configure>", self.oublier_position)
@@ -72,6 +77,20 @@ class EyeWindow:
         self.near_close = near
         return dx, dy
 
+    def bouger_regard(self, monde):
+        """Fait glisser l'œil vers la souris, avec de petits tremblements."""
+        dx, dy = self.look_at_mouse(monde.souris)
+        # Souris immobile : l'œil fait de petits mouvements, comme un vrai
+        if monde.immobile > 1 and monde.t > self.prochain_ecart:
+            self.ecart = (random.uniform(-0.06, 0.06), random.uniform(-0.06, 0.06))
+            self.prochain_ecart = monde.t + random.uniform(0.4, 2.0)
+        elif monde.immobile == 0:
+            self.ecart = (0.0, 0.0)
+        part = 1 - math.exp(-monde.dt * self.vivacite)
+        self.regard_x += (dx + self.ecart[0] - self.regard_x) * part
+        self.regard_y += (dy + self.ecart[1] - self.regard_y) * part
+        return self.regard_x, self.regard_y
+
     def draw(self, monde):
         """Dessine l'œil. Renvoie False s'il n'y avait rien à changer."""
         t = monde.t
@@ -81,7 +100,7 @@ class EyeWindow:
             self.next_blink = t + random.uniform(3, 7)
         self.blink = max(0.0, self.blink - 4 * monde.dt)
 
-        dx, dy = self.look_at_mouse(monde.souris)
+        dx, dy = self.bouger_regard(monde)
 
         # Rien n'a bougé depuis l'image d'avant ? On ne recalcule rien.
         etat = (round(dx * PRECISION), round(dy * PRECISION), round(self.blink * 40),

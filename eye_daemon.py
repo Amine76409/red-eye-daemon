@@ -119,7 +119,7 @@ class App:
             self.go_fullscreen()
 
     def spawn_eye(self, _double=True):
-        if len(self.eyes) >= MAX_EYES + 1:
+        if self.final or len(self.eyes) >= MAX_EYES + 1:
             return
         top = tk.Toplevel(self.root)
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
@@ -171,7 +171,7 @@ class App:
         debut = time.perf_counter()
         self.monde.avancer()
         # La souris est lue une seule fois pour tous les yeux
-        self.monde.souris = self.root.winfo_pointerxy()
+        self.monde.bouger_souris(self.root.winfo_pointerxy())
         # En plein écran, on ne voit que le dernier œil : inutile de dessiner les autres
         for eye in self.eyes[-1:] if self.final else list(self.eyes):
             try:

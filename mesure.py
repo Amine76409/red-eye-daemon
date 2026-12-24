@@ -35,7 +35,7 @@ def mesurer(root, lettres, nom, cols, rows):
     win.update()
     debut = time.perf_counter()
     for i in range(IMAGES):
-        monde.t = i / 15
+        monde.t, monde.dt = i / 15, 1 / 15
         monde.souris = (400 + 390 * math.cos(i / 3), 300 + 290 * math.sin(i / 3))
         eye.draw(monde)
         win.update()

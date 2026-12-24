@@ -9,6 +9,7 @@ class Monde:
         self.t = 0.0              # temps écoulé, en secondes
         self.dt = 0.0             # temps depuis l'image d'avant
         self.souris = (0, 0)      # position de la souris sur l'écran
+        self.immobile = 0.0       # temps depuis le dernier mouvement de la souris
         self.slit = False         # mode prédateur
 
     def avancer(self):
@@ -16,3 +17,11 @@ class Monde:
         t = time.perf_counter() - self.debut
         self.dt = min(t - self.t, 0.1)
         self.t = t
+
+    def bouger_souris(self, position):
+        """Note la nouvelle position de la souris."""
+        if position == self.souris:
+            self.immobile += self.dt
+        else:
+            self.immobile = 0.0
+        self.souris = position
