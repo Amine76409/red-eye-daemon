@@ -172,7 +172,8 @@ class App:
         self.monde.avancer()
         # La souris est lue une seule fois pour tous les yeux
         self.monde.souris = self.root.winfo_pointerxy()
-        for eye in list(self.eyes):
+        # En plein écran, on ne voit que le dernier œil : inutile de dessiner les autres
+        for eye in self.eyes[-1:] if self.final else list(self.eyes):
             try:
                 eye.draw(self.monde)
             except tk.TclError:

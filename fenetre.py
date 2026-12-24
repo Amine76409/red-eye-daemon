@@ -8,8 +8,7 @@ import numpy as np
 from PIL import ImageTk
 
 from dessin import EyeShape, draw_eye
-from reglages import BG, BLOC_COLONNES, BLOC_LIGNES
-from rendu import Lettres
+from reglages import BG, BLOC_COLONNES, BLOC_LIGNES, PRECISION
 
 
 class EyeWindow:
@@ -38,6 +37,7 @@ class EyeWindow:
         win.protocol("WM_DELETE_WINDOW", self.on_close)
         self.near_close = False
         self.position = None
+        self.etat = None
         win.bind("<Configure>", self.oublier_position)
 
     def on_close(self):
@@ -73,6 +73,7 @@ class EyeWindow:
         return dx, dy
 
     def draw(self, monde):
+        """Dessine l'œil. Renvoie False s'il n'y avait rien à changer."""
         t = monde.t
         # Clignement des yeux de temps en temps
         if t > self.next_blink:
@@ -81,8 +82,16 @@ class EyeWindow:
         self.blink = max(0.0, self.blink - 4 * monde.dt)
 
         dx, dy = self.look_at_mouse(monde.souris)
+
+        # Rien n'a bougé depuis l'image d'avant ? On ne recalcule rien.
+        etat = (round(dx * PRECISION), round(dy * PRECISION), round(self.blink * 40),
+                round(math.sin(t * 2) * 6), monde.slit)
+        if etat == self.etat:
+            return False
+        self.etat = etat
         codes = draw_eye(self.shape, dx, dy, monde.slit, t, self.blink)
         self.afficher(codes)
+        return True
 
     def afficher(self, codes):
         """Met à jour seulement les blocs qui ont changé."""
