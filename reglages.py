@@ -4,6 +4,7 @@ FPS = 60                  # images par seconde
 TAILLE_LETTRE = 11        # hauteur des lettres de l'œil, en pixels
 BLOC_LIGNES, BLOC_COLONNES = 8, 32   # taille d'un bloc d'image, en lettres
 PRECISION = 120           # finesse du regard (plus petit = moins de calculs)
+DUREE_BLINK = 0.28        # durée d'un clignement, en secondes
 BG = "#050000"
 MAX_EYES = 8              # nombre maximum de petites fenêtres
 SHADES = " .:-=+*#%@"     # du plus sombre au plus clair

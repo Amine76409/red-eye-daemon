@@ -8,7 +8,7 @@ import numpy as np
 from PIL import ImageTk
 
 from dessin import EyeShape, draw_eye
-from reglages import BG, BLOC_COLONNES, BLOC_LIGNES, PRECISION
+from reglages import BG, BLOC_COLONNES, BLOC_LIGNES, DUREE_BLINK, PRECISION
 
 
 class EyeWindow:
@@ -32,7 +32,8 @@ class EyeWindow:
                 self.blocs.append((zone, photo))
         self.avant = np.full((rows, cols), -1, dtype=np.int16)    # l'image d'avant
         self.toile.pack(fill="both", expand=True)
-        self.blink = 0.0
+        self.blink = 0.0                                 # 0 = ouvert, 1 = fermé
+        self.debut_blink = -9.0
         self.next_blink = random.uniform(2, 6)
         win.protocol("WM_DELETE_WINDOW", self.on_close)
         self.near_close = False
@@ -96,9 +97,12 @@ class EyeWindow:
         t = monde.t
         # Clignement des yeux de temps en temps
         if t > self.next_blink:
-            self.blink = 1.0
-            self.next_blink = t + random.uniform(3, 7)
-        self.blink = max(0.0, self.blink - 4 * monde.dt)
+            self.debut_blink = t
+            # Une fois sur cinq, il cligne deux fois de suite
+            attente = 0.35 if random.random() < 0.2 else random.uniform(3, 7)
+            self.next_blink = t + attente
+        avance = (t - self.debut_blink) / DUREE_BLINK
+        self.blink = math.sin(math.pi * avance) if avance < 1 else 0.0
 
         dx, dy = self.bouger_regard(monde)
 

@@ -123,8 +123,14 @@ def dessiner_iris(u, v, n, slit, t):
 
 
 def draw_eye(shape, look_x, look_y, slit, t, blink):
-    """Calcule une image : renvoie un tableau de codes."""
-    ouvert = (np.abs(shape.v) < shape.lid * (1 - blink)) & ~shape.bord
+    """Calcule une image : renvoie un tableau de codes.
+
+    blink : 0 = œil ouvert, 1 = œil fermé.
+    """
+    # La paupière du haut descend beaucoup, celle du bas remonte un peu
+    haut = shape.lid * (1.8 * blink - 1)
+    bas = shape.lid * (1 - 0.2 * blink)
+    ouvert = (shape.v > haut) & (shape.v < bas) & ~shape.bord
     codes = np.where(ouvert, shape.blanc, shape.peau)
 
     # L'iris regarde vers la souris
@@ -134,4 +140,9 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     iris, rond = dessiner_iris(shape.u[zone] - ix, shape.v[zone] - iy,
                                shape.noise[zone], slit, t)
     np.copyto(codes[zone], iris, where=ouvert[zone] & rond)
+
+    # Le bord de la paupière descend avec elle
+    if blink > 0.02:
+        cils = (np.abs(shape.v - haut) < 0.05) & (np.abs(shape.v) < shape.lid)
+        codes[cils] = coder(PAUPIERE, 0.45)
     return codes
