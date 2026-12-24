@@ -266,6 +266,8 @@ class App:
         # Plus tu insistes, plus il y a d'yeux
         for _ in range(min(self.anger, 3)):
             self.spawn_eye()
+        if self.anger >= 3:
+            self.show_error()
 
     def spawn_eye(self, _double=True):
         if len(self.eyes) >= MAX_EYES + 1:
@@ -280,6 +282,29 @@ class App:
         # Chaque œil qui s'ouvre en fait apparaître un autre (jusqu'au plafond MAX_EYES)
         if _double and len(self.eyes) < MAX_EYES + 1:
             self.root.after(120, lambda: self.spawn_eye(_double=True))
+
+    def show_error(self):
+        """Un faux message d'erreur (fermable, il ne fait rien de grave)."""
+        box = tk.Toplevel(self.root)
+        box.title("CRITICAL ERROR — eye_daemon.exe")
+        box.configure(bg="#1a0000", padx=20, pady=15,
+                      highlightbackground="#ff2020", highlightthickness=2)
+        box.attributes("-topmost", True)
+        sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        box.geometry(f"+{sw // 2 - 200}+{sh // 2 - 80}")
+        tk.Label(box, text="⛔  CANNOT TERMINATE PROCESS", fg="#ff3030", bg="#1a0000",
+                 font=("Consolas", 13, "bold")).pack(anchor="w")
+        tk.Label(box, text="Error 0xDEAD: ACCESS_DENIED\nProcess eye_daemon refuses to close.\n",
+                 fg="#ff9090", bg="#1a0000", font=("Consolas", 10), justify="left").pack(anchor="w")
+
+        def ok():
+            box.destroy()
+            self.spawn_eye()
+
+        tk.Button(box, text="OK", command=ok, bg="#ff2020", fg="white", width=10,
+                  relief="flat").pack(side="right")
+        box.protocol("WM_DELETE_WINDOW", ok)
+        log("ERROR", "CRITICAL ERROR dialog shown")
 
     def tick(self):
         for eye in list(self.eyes):
