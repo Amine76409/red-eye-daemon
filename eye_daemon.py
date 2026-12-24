@@ -255,6 +255,13 @@ class App:
             keyboard.unhook_all()      # on arrête d'écouter le clavier
         self.root.destroy()
 
+    def cursor_near_close(self, eye):
+        log("WARN", "cursor approaching [X] close button...", YEL)
+
+    def close_attempt(self, eye):
+        self.anger += 1
+        log("ERROR", f"CLOSE_DENIED (tentative {self.anger}) — process cannot be terminated")
+
     def tick(self):
         for eye in list(self.eyes):
             try:
