@@ -271,6 +271,8 @@ class App:
         if self.anger >= 5 and not self.slit:
             self.slit = True
             log("ALERT", "PREDATOR MODE ENGAGED")
+        if self.anger >= 7:
+            self.go_fullscreen()
 
     def spawn_eye(self, _double=True):
         if len(self.eyes) >= MAX_EYES + 1:
@@ -308,6 +310,17 @@ class App:
                   relief="flat").pack(side="right")
         box.protocol("WM_DELETE_WINDOW", ok)
         log("ERROR", "CRITICAL ERROR dialog shown")
+
+    def go_fullscreen(self):
+        """La fin : un œil géant qui prend tout l'écran."""
+        self.final = True
+        top = tk.Toplevel(self.root)
+        top.attributes("-fullscreen", True)
+        top.attributes("-topmost", True)
+        sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        cols, rows = sw // 7, sh // 14          # taille approximative d'un caractère
+        self.eyes.append(EyeWindow(self, top, cols, rows, "IT SEES YOU"))
+        log("ALERT", "IT SEES YOU // IT SEES YOU // IT SEES YOU   (Échap = quitter)")
 
     def tick(self):
         for eye in list(self.eyes):
