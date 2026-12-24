@@ -169,3 +169,10 @@ class EyeWindow:
             self.app.cursor_near_close(self)
         self.near_close = near
         return dx, dy
+
+    def tag_for(self, r, g, b):
+        name = "#%02x%02x%02x" % (r, g, b)
+        if name not in self.tags:
+            self.text.tag_configure(name, foreground=name)
+            self.tags.add(name)
+        return name
