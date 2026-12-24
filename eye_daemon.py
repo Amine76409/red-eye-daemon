@@ -27,3 +27,12 @@ import random
 import tkinter as tk
 
 import numpy as np
+
+# On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
+# Si elle n'est pas installée, le mot de passe marche quand même, mais
+# seulement quand une fenêtre du programme est active.
+try:
+    import keyboard
+    HAS_KEYBOARD = True
+except ImportError:
+    HAS_KEYBOARD = False
