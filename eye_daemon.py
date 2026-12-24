@@ -21,6 +21,7 @@ Sécurité : il y a un nombre maximum d'yeux (MAX_EYES), le PC ne gèle pas.
 Lancer :  python eye_daemon.py
 """
 
+import ctypes
 import os
 import random
 import time
@@ -28,7 +29,7 @@ import tkinter as tk
 
 from fenetre import EyeWindow
 from monde import Monde
-from reglages import DUREE_BUG, FPS, MAX_EYES, SECRET_CODE, SOMMEIL
+from reglages import DUREE_BUG, FPS, MAX_EYES, SECRET_CODE, SOMMEIL, TAILLE_LETTRE
 from rendu import Lettres
 
 # On essaie d'importer la librairie "keyboard" (écoute le clavier partout).
@@ -48,13 +49,25 @@ def log(tag, msg, color=RED):
     print(f"{color}[{tag}]{RST} {msg}", flush=True)
 
 
+def image_nette():
+    """Windows agrandit (et rend flou) les vieux programmes : on lui dit non."""
+    if os.name == "nt":
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (AttributeError, OSError):
+            pass                    # vieux Windows : tant pis, ça marche quand même
+
+
 # ---------------- Le programme ----------------
 
 class App:
     def __init__(self):
+        image_nette()
         self.root = tk.Tk()
         self.monde = Monde()
-        self.lettres = Lettres()
+        # Sur un écran zoomé (125 %, 150 %...), les lettres grandissent aussi
+        zoom = self.root.winfo_fpixels("1i") / 96
+        self.lettres = Lettres(max(6, round(TAILLE_LETTRE * zoom)))
         self.eyes = [EyeWindow(self, self.root, 110, 36, "eye_daemon.py — Red Eye Daemon",
                                self.lettres)]
         self.final = False
@@ -123,7 +136,8 @@ class App:
             return
         top = tk.Toplevel(self.root)
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
-        top.geometry(f"+{random.randint(0, max(sw - 450, 1))}+{random.randint(0, max(sh - 300, 1))}")
+        larg, haut = 60 * self.lettres.larg + 30, 20 * self.lettres.haut + 60
+        top.geometry(f"+{random.randint(0, max(sw - larg, 1))}+{random.randint(0, max(sh - haut, 1))}")
         name = random.choice(["EYE_01.EXE — WATCHING", "WATCHDOG.DLL", "SEE_YOU.EXE",
                               "DONT_LOOK_AWAY", "EYE_SPAWN // ACTIVE"])
         self.eyes.append(EyeWindow(self, top, 60, 20, name, self.lettres))
