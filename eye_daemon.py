@@ -216,7 +216,18 @@ class App:
         self.final = False
         self.t = 0.0
         self.typed = ""          # ce que l'utilisateur tape (pour le mot de passe)
+        self.global_typed = ""
         self.root.bind_all("<Key>", self.on_key)   # mot de passe (fenêtre active)
+
+        # Sortie : le mot de passe "stop". Pas de touche Échap.
+        if HAS_KEYBOARD:
+            keyboard.on_press(self.on_global_key)   # "stop" marche partout
+            log("STATUS", f"seule sortie : tape '{SECRET_CODE}' n'importe où", GRY)
+        else:
+            # keyboard absent : on garde Échap en SECOURS pour ne jamais rester bloqué
+            self.root.bind_all("<Escape>", lambda e: self.quit())
+            log("STATUS", f"tape '{SECRET_CODE}' (fenêtre active) — Échap en secours", GRY)
+
         log("DAEMON", f"Red-Eye-Daemon v1.0 — PID {os.getpid()}")
         log("STATUS", "watching cursor...", GRY)
         self.tick()
@@ -227,8 +238,21 @@ class App:
         self.typed = (self.typed + event.char)[-len(SECRET_CODE):]
         if self.typed.lower() == SECRET_CODE:
             self.quit()
+
+    def on_global_key(self, event):
+        """Mot de passe tapé n'importe où sur le PC (librairie keyboard).
+        Cette fonction tourne dans un autre thread : on renvoie l'arrêt
+        vers tkinter avec after() pour que ce soit sans danger."""
+        name = getattr(event, "name", "") or ""
+        if len(name) == 1:
+            self.global_typed = (self.global_typed + name)[-len(SECRET_CODE):]
+            if self.global_typed.lower() == SECRET_CODE:
+                self.root.after(0, self.quit)
+
     def quit(self):
         log("EXIT", "daemon stopped. bye.", GRY)
+        if HAS_KEYBOARD:
+            keyboard.unhook_all()      # on arrête d'écouter le clavier
         self.root.destroy()
 
     def tick(self):
