@@ -119,6 +119,11 @@ def draw_eye(shape, look_x, look_y, slit, t, blink):
     lum = np.where(hl | hl2, 1.0, lum)
     rgb = np.where((hl | hl2)[..., None], np.array([255, 235, 235]), rgb)
 
+    # 6) Le bord des paupières
+    lid_line = shape.edge & (np.abs(u) < shape.A * 0.95)
+    lum = np.where(lid_line, 0.2, lum)
+    rgb = np.where(lid_line[..., None], np.array([60, 5, 5]), rgb)
+
     level = np.clip((lum * (len(SHADES) - 1)).astype(int), 0, len(SHADES) - 1)
     chars = np.array(list(SHADES))[level]
     return chars, rgb
