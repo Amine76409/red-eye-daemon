@@ -23,6 +23,7 @@ Lancer :  python eye_daemon.py
 
 import os
 import random
+import time
 import tkinter as tk
 
 from fenetre import EyeWindow
@@ -167,18 +168,18 @@ class App:
         log("ALERT", "IT SEES YOU // IT SEES YOU // IT SEES YOU   (Échap = quitter)")
 
     def tick(self):
+        debut = time.perf_counter()
+        self.monde.avancer()
         # La souris est lue une seule fois pour tous les yeux
         self.monde.souris = self.root.winfo_pointerxy()
         for eye in list(self.eyes):
             try:
-                # La grande fenêtre finale est rafraîchie moins souvent (elle est grosse)
-                if eye.shape.cols > 150 and int(self.monde.t * FPS) % 2:
-                    continue
                 eye.draw(self.monde)
             except tk.TclError:
                 self.eyes.remove(eye)        # fenêtre déjà fermée
-        self.monde.t += 1 / FPS
-        self.root.after(int(1000 / FPS), self.tick)
+        # On enlève le temps du dessin pour garder un rythme régulier
+        passe = time.perf_counter() - debut
+        self.root.after(max(1, round((1 / FPS - passe) * 1000)), self.tick)
 
 
 if __name__ == "__main__":

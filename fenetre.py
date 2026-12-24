@@ -78,7 +78,7 @@ class EyeWindow:
         if t > self.next_blink:
             self.blink = 1.0
             self.next_blink = t + random.uniform(3, 7)
-        self.blink = max(0.0, self.blink - 0.25)
+        self.blink = max(0.0, self.blink - 4 * monde.dt)
 
         dx, dy = self.look_at_mouse(monde.souris)
         codes = draw_eye(self.shape, dx, dy, monde.slit, t, self.blink)

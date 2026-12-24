@@ -1,6 +1,6 @@
 """Tous les réglages du programme, au même endroit."""
 
-FPS = 15
+FPS = 60                  # images par seconde
 TAILLE_LETTRE = 11        # hauteur des lettres de l'œil, en pixels
 BLOC_LIGNES, BLOC_COLONNES = 8, 32   # taille d'un bloc d'image, en lettres
 BG = "#050000"
