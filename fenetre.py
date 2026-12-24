@@ -4,10 +4,11 @@ import math
 import random
 import tkinter as tk
 
+import numpy as np
 from PIL import ImageTk
 
 from dessin import EyeShape, draw_eye
-from reglages import BG
+from reglages import BANDE, BG
 from rendu import Lettres
 
 
@@ -19,10 +20,16 @@ class EyeWindow:
         win.title(title)
         win.configure(bg="#ff2020", padx=2, pady=2)      # bordure rouge
         larg, haut = cols * lettres.larg, rows * lettres.haut
-        self.photo = ImageTk.PhotoImage("RGB", (larg, haut), master=win)
         self.toile = tk.Canvas(win, width=larg, height=haut, bg=BG,
                                bd=0, highlightthickness=0, cursor="crosshair")
-        self.toile.create_image(0, 0, image=self.photo, anchor="nw")
+        # L'image est coupée en bandes : on n'envoie à l'écran que celles qui changent
+        self.bandes = []
+        for debut in range(0, rows, BANDE):
+            fin = min(debut + BANDE, rows)
+            photo = ImageTk.PhotoImage("RGB", (larg, (fin - debut) * lettres.haut), master=win)
+            self.toile.create_image(0, debut * lettres.haut, image=photo, anchor="nw")
+            self.bandes.append((debut, fin, photo))
+        self.avant = np.full((rows, cols), -1, dtype=np.int16)    # l'image d'avant
         self.toile.pack(fill="both", expand=True)
         self.blink = 0.0
         self.next_blink = random.uniform(2, 6)
@@ -62,4 +69,12 @@ class EyeWindow:
 
         dx, dy = self.look_at_mouse()
         codes = draw_eye(self.shape, dx, dy, slit, t, self.blink)
-        self.photo.paste(self.lettres.image(codes))
+        self.afficher(codes)
+
+    def afficher(self, codes):
+        """Met à jour seulement les bandes qui ont changé."""
+        change = (codes != self.avant).any(axis=1)
+        for debut, fin, photo in self.bandes:
+            if change[debut:fin].any():
+                photo.paste(self.lettres.image(codes[debut:fin]))
+        self.avant = codes
